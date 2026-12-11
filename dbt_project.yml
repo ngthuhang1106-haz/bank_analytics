@@ -31,4 +31,8 @@ clean-targets:         # directories to be removed by `dbt clean`
 # files using the `{{ config(...) }}` macro.
 models:
   bank_analytics:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
     
