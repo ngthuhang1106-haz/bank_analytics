@@ -9,5 +9,6 @@ select
     , email
     , occupation
     , cast(annual_income as decimal(14,2)) as annual_income
+    , cast (join_date as date) as join_date
     , cast(credit_score as integer) as credit_score
 from {{ source('raw', 'customers') }}
