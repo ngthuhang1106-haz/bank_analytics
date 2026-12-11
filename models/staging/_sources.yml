@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw bank CSV files, read directly from the archive folder"
+    meta:
+      external_location: "read_csv('/Users/macm3/Documents/Portfolio CV/archive/{name}.csv', header = true)"
+    tables:
+      - name: branches
+      - name: customers
+      - name: employees
+      - name: accounts
+      - name: transactions
+      - name: cards
+      - name: card_transactions
+      - name: loans
+      - name: loan_payments
+      - name: support_tickets
