@@ -4,3 +4,5 @@ dbt_packages/
 logs/
 .env
 *.duckdb
+.DS_Store
+.ipynb_checkpoints/
