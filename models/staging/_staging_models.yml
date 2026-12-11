@@ -1,0 +1,178 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "One row per customer, cleaned and typed"
+    columns:
+      - name: customer_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: gender
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Male', 'Female', 'Other']
+
+  - name: stg_branches
+    description: "One row per branch"
+    columns:
+      - name: branch_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: branch_name
+        description: "Not unique in this data - always join on branch_id"
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+
+  - name: stg_employees
+    description: "One row per employee"
+    columns:
+      - name: employee_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: branch_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id
+
+  - name: stg_accounts
+    description: "One row per account, cleaned and typed"
+    columns:
+      - name: account_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: branch_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id
+      - name: account_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Active', 'Dormant', 'Closed']
+
+  - name: stg_transactions
+    description: "One row per account transaction"
+    columns:
+      - name: transaction_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+
+  - name: stg_cards
+    description: "One row per card"
+    columns:
+      - name: card_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+
+  - name: stg_card_transactions
+    description: "One row per card transaction"
+    columns:
+      - name: card_txn_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: card_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_cards')
+                field: card_id
+
+  - name: stg_loans
+    description: "One row per loan"
+    columns:
+      - name: loan_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: branch_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id
+      - name: loan_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Active', 'Closed', 'Defaulted', 'Written Off']
+
+  - name: stg_loan_payments
+    description: "One row per loan repayment"
+    columns:
+      - name: payment_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: loan_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_loans')
+                field: loan_id
+
+  - name: stg_support_tickets
+    description: "One row per support ticket"
+    columns:
+      - name: ticket_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: ticket_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Open', 'Escalated', 'Resolved']
