@@ -6,3 +6,4 @@ logs/
 *.duckdb
 .DS_Store
 .ipynb_checkpoints/
+exports/
