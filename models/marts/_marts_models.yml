@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: mart_branch_performance
+    description: >
+      One row per branch. Client funds (FUA), clients, advisers and staff cost,
+      with FUA per adviser and cost-to-FUA ratios. Answers: are advisers where the money is?
+    columns:
+      - name: branch_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: total_fua
+        description: "Sum of balances in open (Active + Dormant) accounts"
+      - name: advisers
+        description: "Number of Relationship Managers at the branch"
+        data_tests:
+          - not_null
+      - name: fua_per_adviser
+        description: "total_fua / advisers. Blank for branches with no adviser"
+      - name: cost_to_fua_bps
+        description: "Staff cost as basis points of FUA (1 bp = 0.01%)"
+
+  - name: mart_monthly_flows
+    description: >
+      One row per branch per month. Client inflows (deposits, transfers in),
+      outflows (withdrawals, transfers out) and net flows. Interest and fees are
+      shown separately and excluded from net flows, following the platform definition.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "branch_id || '-' || flow_month"
+    columns:
+      - name: flow_month
+        description: "First day of the month"
+        data_tests:
+          - not_null
+      - name: branch_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id
+      - name: net_flows
+        description: "inflows - outflows"
+      - name: prev_month_net_flows
+        description: "Net flows in the previous month for the same branch (LAG)"
+      - name: cumulative_net_flows
+        description: "Running total of net flows for the branch since the first month"
+      - name: rolling_3m_net_flows
+        description: "Average net flows over this month and the previous two"
+
+  - name: mart_clients
+    description: >
+      One row per client. Funds held, products, last activity, retention status
+      and value tier. Answers: which valuable clients are at risk of leaving?
+    columns:
+      - name: customer_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: total_fua
+        description: "Sum of balances in the client's open accounts"
+      - name: retention_status
+        description: >
+          No deposit account = never had one; Lost = all accounts closed;
+          At risk = all open accounts dormant or no transaction in 12 months; Active = otherwise
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Active', 'At risk', 'Lost', 'No deposit account']
+      - name: value_tier
+        description: "Clients ranked by total_fua: Top 10%, Next 40%, Bottom 50%"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1. Top 10%', '2. Next 40%', '3. Bottom 50%']
